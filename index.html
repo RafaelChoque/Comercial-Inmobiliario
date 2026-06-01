@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inmuebles Elite | Alquileres y Ventas</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <link rel="stylesheet" href="https://npmcdn.com/flatpickr/dist/themes/material_green.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root { --primary: #0d9488; --primary-light: #f0fdfa; --dark-bg: #0f172a; --light-bg: #f8fafc; }
+        body { font-family: 'Poppins', sans-serif; background-color: var(--light-bg); color: #334155; display: flex; flex-direction: column; min-height: 100vh; }
+        .hero-section { background: linear-gradient(135deg, var(--dark-bg) 0%, #1e293b 100%); color: white; padding: 5rem 0 7rem 0; border-bottom-left-radius: 60px; border-bottom-right-radius: 60px; box-shadow: 0 20px 40px rgba(0,0,0,0.1); margin-bottom: 2rem; }
+        .hero-title { font-family: 'Outfit', sans-serif; font-weight: 800; font-size: 3rem; letter-spacing: -1.5px; }
+        .property-card { border: none; border-radius: 25px; background: white; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.05); transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); cursor: pointer; height: 100%; position: relative; }
+        .property-card:hover { transform: translateY(-12px); box-shadow: 0 20px 40px rgba(13, 148, 136, 0.2); }
+        .card-img-wrapper { height: 230px; overflow: hidden; }
+        .property-card img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.8s ease; }
+        .property-card:hover img { transform: scale(1.1); }
+        .card-active { border: 4px solid var(--primary) !important; transform: scale(0.97); box-shadow: 0 0 30px rgba(13, 148, 136, 0.4) !important; }
+        .time-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 12px; margin-top: 15px; }
+        .time-slot { padding: 12px; border: 2px solid #e2e8f0; border-radius: 12px; text-align: center; cursor: pointer; font-weight: 600; transition: all 0.3s ease; color: #64748b; background: white; }
+        .time-slot:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-light); }
+        .time-slot.active { background: var(--primary); color: white; border-color: var(--primary); }
+        .form-container { background: white; border-radius: 30px; padding: 3.5rem; box-shadow: 0 25px 60px rgba(0,0,0,0.08); margin-bottom: 5rem; border: 1px solid #e2e8f0; }
+        .custom-input { border-radius: 15px; border: 2px solid #f1f5f9; padding: 0.9rem 1.2rem; background-color: #f8fafc; transition: 0.3s; }
+        .custom-input:focus { border-color: var(--primary); background-color: white; box-shadow: 0 0 0 4px rgba(13, 148, 136, 0.1); }
+        .highlight-box { background-color: #f0fdfa; border-radius: 16px; padding: 1.5rem; border-left: 5px solid var(--primary); }
+        .btn-premium { background: var(--primary); color: white; border-radius: 50px; padding: 1.2rem; font-weight: 700; transition: 0.4s; box-shadow: 0 10px 20px rgba(13, 148, 136, 0.3); border: none; }
+        .btn-premium:hover { transform: translateY(-4px); background: #0f766e; color: white; }
+        @keyframes slideIn { from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: translateY(0); } }
+        .reveal { animation: slideIn 0.8s ease forwards; opacity: 0; }
+        .price-box { background-color: #f8fafc; border-radius: 12px; padding: 12px; border: 1px solid #e2e8f0; }
+        .footer-custom { background-color: var(--dark-bg); color: #cbd5e1; margin-top: auto; padding-top: 4rem; padding-bottom: 2rem; border-top: 4px solid var(--primary); }
+        .footer-custom h5 { color: white; font-family: 'Outfit', sans-serif; font-weight: 600; letter-spacing: 0.5px; }
+        .footer-custom a { color: var(--primary); text-decoration: none; transition: 0.3s; }
+        .footer-custom a:hover { color: white; }
+    </style>
+</head>
+<body>
+
+<div class="hero-section text-center reveal">
+    <div class="container">
+        <h1 class="hero-title">Inmuebles <span class="text-info">Elite</span></h1>
+        <p class="lead opacity-75">Tu próximo hogar, a un solo paso.</p>
+    </div>
+</div>
+
+<div class="container position-relative z-1 flex-grow-1">
+    <form id="formReserva" autocomplete="off">
+        <div class="row g-4 mb-5 justify-content-center">
+
+            <!-- Tarjeta 1 -->
+            <div class="col-lg-4 col-md-6 reveal" style="animation-delay: 0.1s;">
+                <div class="property-card option-card" data-space="Depto San Luis II Charapaqui">
+                    <div class="card-img-wrapper">
+                        <img src="plantabaja.jpg" alt="Depto San Luis II">
+                    </div>
+                    <div class="card-body p-4">
+                        <span class="badge bg-success mb-2 px-3 py-2 rounded-pill"><i class="fa-solid fa-key me-1"></i> Alquiler</span>
+                        <h5 class="fw-bold mb-2">Depto. Planta Baja</h5>
+                        <p class="text-muted small mb-3"><i class="fa-solid fa-location-dot me-1"></i>San Luis II, Av. Litoral</p>
+                        <ul class="list-unstyled small text-muted mb-3 d-flex justify-content-between">
+                            <li><i class="fa-solid fa-bed me-1"></i>1 Hab</li>
+                            <li><i class="fa-solid fa-faucet-drip me-1"></i>Lavadora</li>
+                            <li><i class="fa-solid fa-car me-1"></i>Garaje</li>
+                        </ul>
+                        <div class="price-box mt-3">
+                            <p class="mb-1 text-secondary small" style="font-size: 0.85rem;">Valor Inmueble: <span class="fw-bold text-dark">Bs. 1.000</span></p>
+                            <h5 class="fw-bold text-primary mb-0">Reserva: Bs. 50</h5>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tarjeta 2 -->
+            <div class="col-lg-4 col-md-6 reveal" style="animation-delay: 0.2s;">
+                <div class="property-card option-card" data-space="Depto Sopocachi Amoblado">
+                    <div class="card-img-wrapper">
+                        <img src="amobladoelite.jpg" alt="Sopocachi Amoblado">
+                    </div>
+                    <div class="card-body p-4">
+                        <span class="badge bg-info mb-2 px-3 py-2 rounded-pill text-white"><i class="fa-solid fa-star me-1"></i> Premium</span>
+                        <h5 class="fw-bold mb-2">Depto. Amoblado Elite</h5>
+                        <p class="text-muted small mb-3"><i class="fa-solid fa-location-dot me-1"></i>Sopocachi (Cerca Mall)</p>
+                        <ul class="list-unstyled small text-muted mb-3 d-flex justify-content-between">
+                            <li><i class="fa-solid fa-bed me-1"></i>1 Hab</li>
+                            <li><i class="fa-solid fa-couch me-1"></i>Equipado</li>
+                            <li><i class="fa-solid fa-elevator me-1"></i>Ascensor</li>
+                        </ul>
+                        <div class="price-box mt-3">
+                            <p class="mb-1 text-secondary small" style="font-size: 0.85rem;">Valor Inmueble: <span class="fw-bold text-dark">Bs. 3.700</span></p>
+                            <h5 class="fw-bold text-primary mb-0">Reserva: Bs. 75</h5>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tarjeta 3 -->
+            <div class="col-lg-4 col-md-6 reveal" style="animation-delay: 0.3s;">
+                <div class="property-card option-card" data-space="Casa/Terreno Lipari">
+                    <div class="card-img-wrapper">
+                        <img src="precioterreno.jpg" alt="Casa Lipari">
+                    </div>
+                    <div class="card-body p-4">
+                        <span class="badge bg-warning text-dark mb-2 px-3 py-2 rounded-pill"><i class="fa-solid fa-building me-1"></i> Venta</span>
+                        <h5 class="fw-bold mb-2">Casa a Precio de Terreno</h5>
+                        <p class="text-muted small mb-3"><i class="fa-solid fa-location-dot me-1"></i>Lipari (Zona Exclusiva)</p>
+                        <ul class="list-unstyled small text-muted mb-3 d-flex justify-content-between">
+                            <li><i class="fa-solid fa-maximize me-1"></i>610 m² (Tot)</li>
+                            <li><i class="fa-solid fa-bed me-1"></i>3 Hab</li>
+                            <li><i class="fa-solid fa-file-contract me-1"></i>Al Día</li>
+                        </ul>
+                        <div class="price-box mt-3">
+                            <p class="mb-1 text-secondary small" style="font-size: 0.85rem;">Valor Inmueble: <span class="fw-bold text-dark">Bs. 840.000</span></p>
+                            <h5 class="fw-bold text-primary mb-0">Reserva: Bs. 100</h5>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tarjeta 4 -->
+            <div class="col-lg-4 col-md-6 reveal" style="animation-delay: 0.4s;">
+                <div class="property-card option-card" data-space="Terreno en Calacoto">
+                    <div class="card-img-wrapper">
+                        <img src="terrenonuevo.jpg" alt="Terreno Calacoto">
+                    </div>
+                    <div class="card-body p-4">
+                        <span class="badge bg-success mb-2 px-3 py-2 rounded-pill"><i class="fa-solid fa-map me-1"></i> Terreno</span>
+                        <h5 class="fw-bold mb-2">Lote Premium</h5>
+                        <p class="text-muted small mb-3"><i class="fa-solid fa-location-dot me-1"></i>Calacoto, Calle 15</p>
+                        <ul class="list-unstyled small text-muted mb-3 d-flex justify-content-between">
+                            <li><i class="fa-solid fa-maximize me-1"></i>400 m²</li>
+                            <li><i class="fa-solid fa-sun me-1"></i>Soleado</li>
+                            <li><i class="fa-solid fa-file-contract me-1"></i>Al Día</li>
+                        </ul>
+                        <div class="price-box mt-3">
+                            <p class="mb-1 text-secondary small" style="font-size: 0.85rem;">Valor Inmueble: <span class="fw-bold text-dark">Bs. 150.000</span></p>
+                            <h5 class="fw-bold text-primary mb-0">Reserva: Bs. 60</h5>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tarjeta 5 -->
+            <div class="col-lg-4 col-md-6 reveal" style="animation-delay: 0.5s;">
+                <div class="property-card option-card" data-space="Depto en Obrajes">
+                    <div class="card-img-wrapper">
+                        <img src="departamentomoderno.jpg" alt="Depto Obrajes">
+                    </div>
+                    <div class="card-body p-4">
+                        <span class="badge bg-primary mb-2 px-3 py-2 rounded-pill"><i class="fa-solid fa-key me-1"></i> Alquiler</span>
+                        <h5 class="fw-bold mb-2">Depto. Moderno</h5>
+                        <p class="text-muted small mb-3"><i class="fa-solid fa-location-dot me-1"></i>Obrajes, Av. Costanera</p>
+                        <ul class="list-unstyled small text-muted mb-3 d-flex justify-content-between">
+                            <li><i class="fa-solid fa-bed me-1"></i>2 Habs</li>
+                            <li><i class="fa-solid fa-couch me-1"></i>Amoblado</li>
+                            <li><i class="fa-solid fa-car me-1"></i>1 Parq.</li>
+                        </ul>
+                        <div class="price-box mt-3">
+                            <p class="mb-1 text-secondary small" style="font-size: 0.85rem;">Valor Inmueble: <span class="fw-bold text-dark">Bs. 95.000</span></p>
+                            <h5 class="fw-bold text-primary mb-0">Reserva: Bs. 45</h5>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tarjeta 6 -->
+            <div class="col-lg-4 col-md-6 reveal" style="animation-delay: 0.6s;">
+                <div class="property-card option-card" data-space="Casa de Lujo La Florida">
+                    <div class="card-img-wrapper">
+                        <img src="laflorida.jpg" alt="Casa La Florida">
+                    </div>
+                    <div class="card-body p-4">
+                        <span class="badge bg-warning text-dark mb-2 px-3 py-2 rounded-pill"><i class="fa-solid fa-gem me-1"></i> Exclusivo</span>
+                        <h5 class="fw-bold mb-2">Residencia La Florida</h5>
+                        <p class="text-muted small mb-3"><i class="fa-solid fa-location-dot me-1"></i>La Florida, Zona Sur</p>
+                        <ul class="list-unstyled small text-muted mb-3 d-flex justify-content-between">
+                            <li><i class="fa-solid fa-bed me-1"></i>4 Habs</li>
+                            <li><i class="fa-solid fa-tree me-1"></i>Jardín M</li>
+                            <li><i class="fa-solid fa-fire-burner me-1"></i>Parrillero</li>
+                        </ul>
+                        <div class="price-box mt-3">
+                            <p class="mb-1 text-secondary small" style="font-size: 0.85rem;">Valor Inmueble: <span class="fw-bold text-dark">Bs. 850.000</span></p>
+                            <h5 class="fw-bold text-primary mb-0">Reserva: Bs. 120</h5>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <input type="hidden" id="espacioSeleccionado" name="espacio">
+        <input type="hidden" id="horaSeleccionada" name="hora">
+
+        <div class="form-container reveal" style="animation-delay: 0.7s;">
+            <div class="row g-4">
+                <div class="col-md-12 mb-3 text-center">
+                    <h3 class="fw-bold"><i class="fa-solid fa-clipboard-user me-2 text-primary"></i>Datos de la Visita</h3>
+                    <p class="text-muted small">Selecciona el inmueble arriba y completa tus datos abajo.</p>
+                </div>
+
+                <div class="col-lg-6 col-md-6 d-flex flex-column gap-3">
+                    <div><label class="fw-semibold"><i class="fa-solid fa-user me-2 text-muted"></i>Nombre Completo</label><input type="text" class="form-control custom-input" name="nombre" placeholder="Nombre Apellido" required></div>
+                    <div><label class="fw-semibold"><i class="fa-brands fa-whatsapp me-2 text-muted"></i>WhatsApp</label><input type="tel" class="form-control custom-input" name="telefono" placeholder="Ej: 71234567" minlength="8" maxlength="8" pattern="[0-9]{8}" required></div>
+                    <div><label class="fw-semibold"><i class="fa-solid fa-envelope me-2 text-muted"></i>Email</label><input type="email" class="form-control custom-input" name="email" placeholder="cliente@correo.com" required></div>
+
+                    <div class="mt-2">
+                        <label class="fw-semibold text-muted mb-1"><i class="fa-solid fa-id-card me-2"></i>Carnet y Comprobante de Pago (Sube uno o varios)</label>
+                        <input type="file" class="form-control custom-input" id="fileDocumento" multiple required>
+                    </div>
+                </div>
+
+                <div class="col-lg-6 col-md-6">
+                    <div class="highlight-box h-100 d-flex flex-column gap-3 p-4 justify-content-center">
+                        <div>
+                            <label class="form-label fw-bold" style="color: var(--primary);"><i class="fa-solid fa-calendar-day me-2"></i>Elige la Fecha</label>
+                            <input type="text" class="form-control custom-input border-0 shadow-sm bg-white" id="txtFecha" name="fecha" placeholder="Selecciona una fecha" required readonly>
+                        </div>
+                        <div>
+                            <label class="form-label fw-bold" style="color: var(--primary);"><i class="fa-regular fa-clock me-2"></i>Elige el Horario</label>
+                            <div class="time-grid" id="timeGrid">
+                                <div class="time-slot" data-time="09:00">09:00 AM</div>
+                                <div class="time-slot" data-time="11:00">11:00 AM</div>
+                                <div class="time-slot" data-time="14:30">14:30 PM</div>
+                                <div class="time-slot" data-time="16:00">16:00 PM</div>
+                            </div>
+                        </div>
+
+                        <div class="text-center mt-3 pt-3" style="border-top: 1px dashed #94a3b8;">
+                            <h6 class="fw-bold text-dark mb-2"><i class="fa-solid fa-qrcode me-2"></i>Escanea y Paga tu Reserva</h6>
+                            <img src="https://upload.wikimedia.org/wikipedia/commons/d/d0/QR_code_for_mobile_English_Wikipedia.svg" alt="QR de Pago" width="110" class="mb-2 rounded shadow-sm border bg-white p-1">
+                            <p class="small text-muted mb-0">Adjunta la captura en el recuadro de la izquierda.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12 mt-2">
+                    <button type="submit" class="btn btn-premium w-100 mt-2 text-uppercase"><i class="fa-solid fa-paper-plane me-2"></i>Confirmar Visita Oficial</button>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+<footer class="footer-custom">
+    <div class="container text-center text-md-start">
+        <div class="row text-center text-md-start">
+
+            <div class="col-md-4 col-lg-4 col-xl-4 mx-auto mb-4">
+                <h5 class="text-uppercase mb-4">Inmuebles Elite</h5>
+                <p>Encuentra tu próximo hogar en La Paz con nosotros. Brindamos seguridad, confianza y rapidez en cada una de tus transacciones inmobiliarias.</p>
+            </div>
+
+            <div class="col-md-4 col-lg-4 col-xl-4 mx-auto mb-4">
+                <h5 class="text-uppercase mb-4">Reclamos y Soporte</h5>
+                <p><i class="fa-solid fa-triangle-exclamation me-2 text-warning"></i> <strong>¿Problemas con tu reserva?</strong></p>
+                <p>Si la página falló al cargar, hubo un error en tu pago, o necesitas registrar un reclamo formal, por favor contáctate con nuestro equipo.</p>
+                <a href="https://wa.me/59175298318?text=Hola,%20necesito%20hacer%20un%20reclamo%20o%20tengo%20un%20problema%20con%20mi%20reserva." target="_blank" class="btn btn-outline-info btn-sm rounded-pill mt-2 px-4">Generar Reclamo</a>
+            </div>
+
+            <div class="col-md-3 col-lg-3 col-xl-3 mx-auto mb-md-0 mb-4">
+                <h5 class="text-uppercase mb-4">Contacto</h5>
+                <p><i class="fa-solid fa-home me-3"></i> La Paz, Bolivia</p>
+                <p><i class="fa-solid fa-envelope me-3"></i> reservas@inmuebleselite.com</p>
+                <p><i class="fa-brands fa-whatsapp me-3"></i> +591 75298318</p>
+            </div>
+        </div>
+
+        <div class="row align-items-center mt-4 border-top border-secondary pt-3">
+            <div class="col-12 text-center">
+                <p class="mb-0 small">© 2026 Copyright: <strong>Inmuebles Elite</strong>. Todos los derechos reservados.</p>
+            </div>
+        </div>
+    </div>
+</footer>
+
+<div class="modal fade" id="responseModal" data-bs-backdrop="static" tabindex="-1"><div class="modal-dialog modal-dialog-centered"><div class="modal-content p-5 text-center border-0 shadow-lg" id="modalBody" style="border-radius:25px;"></div></div></div>
+
+<a href="https://wa.me/59175298318" target="_blank" style="position:fixed; bottom:30px; right:30px; background:#25D366; color:white; padding:15px 20px; border-radius:50px; font-size:24px; box-shadow:0 4px 10px rgba(0,0,0,0.3); z-index:1000;"><i class="fa-brands fa-whatsapp"></i></a>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<script src="https://npmcdn.com/flatpickr/dist/l10n/es.js"></script>
+<script>
+    const URL_API = "https://script.google.com/macros/s/AKfycbwLk5iuc-qNluTQAqpjUcdEmiRI9mzBdzGabUP-5J-jQcUQRwHW9ijILrw2lvNzQ3cvbQ/exec";
+    const modal = new bootstrap.Modal(document.getElementById('responseModal'));
+
+    flatpickr("#txtFecha", { locale: "es", minDate: "today", dateFormat: "Y-m-d", animate: true, onChange: function () {
+        document.querySelectorAll('.time-slot').forEach(x => x.classList.remove('active'));
+        document.getElementById('horaSeleccionada').value = "";
+    }});
+
+    document.querySelectorAll('.option-card').forEach(c => {
+        c.onclick = () => {
+            c.classList.toggle('card-active');
+            let seleccionados = [];
+            document.querySelectorAll('.option-card.card-active').forEach(activa => {
+                seleccionados.push(activa.dataset.space);
+            });
+            document.getElementById('espacioSeleccionado').value = seleccionados.join(", ");
+            document.querySelectorAll('.time-slot').forEach(x => x.classList.remove('active'));
+            document.getElementById('horaSeleccionada').value = "";
+        };
+    });
+
+    document.querySelectorAll('.time-slot').forEach(s => s.onclick = async () => {
+        const espacio = document.getElementById('espacioSeleccionado').value;
+        const fecha = document.getElementById('txtFecha').value;
+
+        if (!espacio) {
+            document.getElementById('modalBody').innerHTML = `<i class="fa-solid fa-circle-exclamation text-warning mb-3" style="font-size: 4rem;"></i><h4 class="fw-bold text-warning">Selección Requerida</h4><p>Por favor, selecciona un inmueble arriba.</p><button class="btn btn-secondary mt-3 px-4 rounded-pill" data-bs-dismiss="modal">Entendido</button>`;
+            modal.show(); return;
+        }
+        if (!fecha) {
+            document.getElementById('modalBody').innerHTML = `<i class="fa-solid fa-calendar text-warning mb-3" style="font-size: 4rem;"></i><h4 class="fw-bold text-warning">Fecha Requerida</h4><p>Por favor, elija una fecha en el calendario.</p><button class="btn btn-secondary mt-3 px-4 rounded-pill" data-bs-dismiss="modal">Entendido</button>`;
+            modal.show(); return;
+        }
+
+        document.querySelectorAll('.time-slot').forEach(x => x.classList.remove('active'));
+        s.classList.add('active');
+        const horaClave = s.dataset.time;
+        s.innerHTML = `<span class="spinner-border spinner-border-sm" role="status"></span>`;
+
+        try {
+            const res = await fetch(`${URL_API}?accion=verificarFecha&fecha=${fecha}&hora=${horaClave}&espacio=${encodeURIComponent(espacio)}`);
+            const validacion = await res.json();
+
+            if (validacion.ocupado) {
+                s.classList.remove('active');
+                document.getElementById('modalBody').innerHTML = `<i class="fa-solid fa-calendar-xmark text-danger mb-3" style="font-size: 4rem;"></i><h4 class="fw-bold text-danger">Horario Ocupado</h4><p>Este turno acaba de ser tomado. Elija otro.</p><button class="btn btn-danger mt-3 px-4 rounded-pill" data-bs-dismiss="modal">Intentar de nuevo</button>`;
+                modal.show();
+                document.getElementById('horaSeleccionada').value = "";
+            } else {
+                document.getElementById('horaSeleccionada').value = horaClave;
+            }
+        } catch (err) {
+            console.error(err);
+        } finally {
+            s.innerHTML = horaClave;
+        }
+    });
+
+    document.getElementById('formReserva').onsubmit = async (e) => {
+        e.preventDefault();
+        const inputEspacio = document.getElementById('espacioSeleccionado').value;
+        const inputHora = document.getElementById('horaSeleccionada').value;
+
+        if (!inputEspacio || !inputHora) return;
+
+        document.getElementById('modalBody').innerHTML = `
+            <div class="spinner-border text-primary mb-3" style="width: 3rem; height: 3rem;" role="status"></div>
+            <h5 class="fw-bold">Validando Reserva...</h5>
+            <p class="text-muted">Conectando con la base de datos inmobiliaria.</p>
+        `;
+        modal.show();
+
+        setTimeout(() => {
+            if(document.getElementById('modalBody').innerHTML.includes('Validando')) {
+                document.getElementById('modalBody').innerHTML += `
+                <div class="mt-4 p-3 bg-light rounded text-center" style="border: 1px dashed #ccc;">
+                    <p class="small text-muted mb-2 fw-bold">¿La página está tardando mucho?</p>
+                    <p class="small text-muted mb-0" style="font-size: 0.85rem;">Si la página no carga, tienes algún problema o deseas hacer un reclamo para reservar manualmente, por favor comunícate a nuestro WhatsApp: <br><br><strong class="text-success fs-4">+591 75298318</strong></p>
+                </div>`;
+            }
+        }, 8000);
+
+        const fileInput = document.getElementById('fileDocumento');
+        let archivosArray = [];
+        if(fileInput.files.length > 0) {
+            const toBase64 = f => new Promise(resolve => {
+                const reader = new FileReader();
+                reader.readAsDataURL(f);
+                reader.onload = () => resolve(reader.result.split(',')[1]);
+            });
+
+            for(let i = 0; i < fileInput.files.length; i++) {
+                let file = fileInput.files[i];
+                let base64 = await toBase64(file);
+                archivosArray.push({ base64: base64, name: file.name, type: file.type });
+            }
+        }
+
+        const form = document.getElementById('formReserva');
+        const payload = {
+            espacio: inputEspacio,
+            nombre: form.querySelector('[name="nombre"]').value,
+            telefono: form.querySelector('[name="telefono"]').value,
+            email: form.querySelector('[name="email"]').value,
+            fecha: form.querySelector('[name="fecha"]').value,
+            hora: inputHora,
+            archivos: archivosArray
+        };
+
+        try {
+            const response = await fetch(URL_API, { method: 'POST', body: JSON.stringify(payload) });
+            const result = await response.json();
+
+            if(result.status === "SUCCESS") {
+                document.getElementById('modalBody').innerHTML = `
+                    <i class="fa-solid fa-circle-check text-success mb-3" style="font-size: 4rem;"></i>
+                    <h4 class="fw-bold text-success">Solicitud Enviada</h4>
+                    <p>Hemos registrado tu reserva para el <strong>${payload.fecha}</strong> a las <strong>${payload.hora}</strong>.</p>
+                    <button class="btn btn-outline-success mt-3 px-4 rounded-pill" data-bs-dismiss="modal">Aceptar</button>
+                `;
+                form.reset();
+                document.querySelectorAll('.option-card').forEach(x => x.classList.remove('card-active'));
+                document.querySelectorAll('.time-slot').forEach(x => x.classList.remove('active'));
+                document.getElementById('espacioSeleccionado').value = "";
+                document.getElementById('horaSeleccionada').value = "";
+            } else if (result.status === "CONFLICT") {
+                document.getElementById('modalBody').innerHTML = `<i class="fa-solid fa-calendar-xmark text-danger mb-3" style="font-size: 4rem;"></i><h4 class="fw-bold text-danger">Horario Ocupado</h4><p>Este turno acaba de ser tomado. Elija otro.</p><button class="btn btn-danger mt-3 px-4 rounded-pill" data-bs-dismiss="modal">Intentar de nuevo</button>`;
+            } else {
+                throw new Error("Error interno");
+            }
+        } catch (error) {
+            document.getElementById('modalBody').innerHTML = `<i class="fa-solid fa-triangle-exclamation text-warning mb-3" style="font-size: 4rem;"></i><h4 class="fw-bold text-warning">Error de Conexión</h4><p>No se pudo contactar con el servidor. Verifica tu internet.</p><button class="btn btn-secondary mt-3 px-4 rounded-pill" data-bs-dismiss="modal">Cerrar</button>`;
+        }
+    };
+</script>
+</body>
+</html>
